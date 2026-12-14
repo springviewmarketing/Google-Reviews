@@ -195,6 +195,49 @@ async function writeReports(reports, { outDir, agencyName, quiet }) {
     const csvFile = path.join(outDir, 'history.csv');
     await writeFile(csvFile, toCsv(reports), 'utf8');
     written.push(csvFile);
+
+    // The figures a person writing the weekly email needs, already worked out.
+    //
+    // Everything here is derived from the same history the reports are, so
+    // there is nothing new in it. The point is that it is derived ONCE, here,
+    // rather than by whoever is writing the email reading a chart and deciding
+    // for themselves how far back "since we started" goes. A claim about a best
+    // week is only as good as the window it was measured over, and on 14
+    // December 2026 a client email called three new reviews a record because
+    // the comparison had run over eight weeks instead of all twelve. bestWeek
+    // below is measured over every reading there is.
+    const factsFile = path.join(outDir, 'facts.json');
+    await writeFile(
+      factsFile,
+      `${JSON.stringify(
+        {
+          readingTakenAt: reports[0]?.weekEnding ?? null,
+          clients: reports.map((report) => ({
+            id: report.client.id,
+            name: report.row.name,
+            total: report.row.total,
+            rating: report.row.rating,
+            newReviews: report.row.newReviews,
+            daysInWindow: report.row.days,
+            exactWeek: report.row.exactWeek,
+            rank: report.row.rank,
+            outOf: report.group.size,
+            shareOfAreaNewReviews: report.group.shareOfNew,
+            weeksInARow: report.row.streak,
+            weeksWithoutOne: report.row.drought,
+            bestWeekEver: report.row.bestWeek,
+            nextUp: report.chase,
+            levelWith: report.table
+              .filter((row) => !row.isClient && row.total === report.row.total)
+              .map((row) => ({ name: row.name, rating: row.rating })),
+          })),
+        },
+        null,
+        2
+      )}\n`,
+      'utf8'
+    );
+    written.push(factsFile);
   }
   if (!quiet) {
     console.log(`\n  Wrote ${written.length} files to ${path.relative(ROOT, outDir) || '.'}/`);

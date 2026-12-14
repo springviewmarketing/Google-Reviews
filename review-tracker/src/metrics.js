@@ -187,6 +187,9 @@ function median(values) {
 
 function buildRow(entry, { snapshots, anchors, asOf, isClient }) {
   const series = placeSeries(anchors, entry.placeId);
+  // Computed over the whole history, not `series`, which is only the charted
+  // window. See bestWeek for why that distinction cost a wrong client email.
+  const best = bestWeek(snapshots, entry.placeId, { asOf });
   const headline = headlineChange(snapshots, entry.placeId, { asOf });
   const latestRecord = snapshots.at(-1)?.places?.[entry.placeId];
   // Google's live name normally wins, so a renamed business updates itself.
@@ -200,6 +203,7 @@ function buildRow(entry, { snapshots, anchors, asOf, isClient }) {
   return {
     placeId: entry.placeId,
     name: displayName,
+    bestWeek: best,
     isClient,
     status: readable ? 'ok' : (latestRecord?.status ?? headline.status),
     lastSeenAt: headline.lastSeenAt ?? null,
@@ -224,6 +228,47 @@ function buildRow(entry, { snapshots, anchors, asOf, isClient }) {
  * Everything one practice's weekly report needs: its own numbers, its rivals',
  * where it sits in the pack, and what it would take to move up a place.
  */
+
+/**
+ * The best week this place has had, across the whole stored history.
+ *
+ * Separate from the series the report charts, and deliberately so. That series
+ * is a window, twelve weeks by default, and a superlative read off a window is
+ * only true inside it. On 14 December 2026 a client email went out saying
+ * Staveley had had "its best week since we started" on the strength of three
+ * new reviews, because the comparison had been made over the last eight weeks.
+ * Their actual best was five, in the week to 12 October, one week outside it.
+ *
+ * So the figure a superlative needs is computed here over every reading there
+ * is, and written to reports/facts.json, rather than left to whoever is writing
+ * to eyeball a chart and decide how far back "since we started" reaches.
+ */
+export function bestWeek(snapshots, placeId, { asOf, toleranceDays = 3 } = {}) {
+  if (!snapshots || snapshots.length < 2) return null;
+  const ordered = snapshots.slice().sort((a, b) => Date.parse(a.takenAt) - Date.parse(b.takenAt));
+  const end = asOf ? Date.parse(asOf) : Date.parse(ordered.at(-1).takenAt);
+  const span = end - Date.parse(ordered[0].takenAt);
+  const weeks = Math.max(1, Math.ceil(span / WEEK) + 1);
+
+  const series = placeSeries(buildAnchors(ordered, { asOf, weeks, toleranceDays }), placeId);
+  // The series runs newest first, and an equal result replaces the one held, so
+  // what survives is the OLDEST week at the best figure. That is what makes
+  // "equalled their best" the honest line when this week matches an earlier one,
+  // instead of quietly presenting a repeat as a new record.
+  let best = null;
+  for (const week of series) {
+    if (week.newReviews === null) continue;
+    if (!best || week.newReviews >= best.newReviews) {
+      best = { newReviews: week.newReviews, weekEnding: week.weekEnding, total: week.total };
+    }
+  }
+  if (!best) return null;
+  // Ties go to the earlier week, so "equalled their best" stays true rather
+  // than quietly becoming "their best".
+  const matches = series.filter((w) => w.newReviews === best.newReviews).length;
+  return { ...best, weeksMeasured: series.filter((w) => w.newReviews !== null).length, tied: matches > 1 };
+}
+
 export function buildClientReport(client, history, { asOf, weeks = 12 } = {}) {
   const snapshots = history.snapshots;
   const anchors = buildAnchors(snapshots, { asOf, weeks });

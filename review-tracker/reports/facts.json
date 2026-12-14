@@ -1,0 +1,102 @@
+{
+  "readingTakenAt": "2026-12-14T08:25:38.980Z",
+  "clients": [
+    {
+      "id": "kemp-kerrigan-opticians",
+      "name": "Kemp & Kerrigan Opticians",
+      "total": 28,
+      "rating": 5,
+      "newReviews": 0,
+      "daysInWindow": 7,
+      "exactWeek": true,
+      "rank": 11,
+      "outOf": 15,
+      "shareOfAreaNewReviews": 0,
+      "weeksInARow": 0,
+      "weeksWithoutOne": 3,
+      "bestWeekEver": {
+        "newReviews": 2,
+        "weekEnding": "2026-10-26T00:27:33.075Z",
+        "total": 26,
+        "weeksMeasured": 12,
+        "tied": false
+      },
+      "nextUp": {
+        "name": "Martin Johnson Opticians Ltd",
+        "gap": 18,
+        "closingPerWeek": 0,
+        "weeksToOvertake": null
+      },
+      "levelWith": [
+        {
+          "name": "Premier Eyecare Opticians Sheffield",
+          "rating": 4.9
+        },
+        {
+          "name": "Harveys Opticians",
+          "rating": 4.8
+        },
+        {
+          "name": "Martyn Kemp Opticians (Herries Road)",
+          "rating": 4.5
+        }
+      ]
+    },
+    {
+      "id": "murgatroyd-holmes-opticians",
+      "name": "Murgatroyd Holmes Opticians",
+      "total": 48,
+      "rating": 5,
+      "newReviews": 3,
+      "daysInWindow": 7,
+      "exactWeek": true,
+      "rank": 3,
+      "outOf": 7,
+      "shareOfAreaNewReviews": 1,
+      "weeksInARow": 3,
+      "weeksWithoutOne": 0,
+      "bestWeekEver": {
+        "newReviews": 5,
+        "weekEnding": "2026-10-12T01:24:15.838Z",
+        "total": 33,
+        "weeksMeasured": 12,
+        "tied": false
+      },
+      "nextUp": {
+        "name": "Parker Opticians",
+        "gap": 55,
+        "closingPerWeek": 0.5,
+        "weeksToOvertake": 110
+      },
+      "levelWith": []
+    },
+    {
+      "id": "murgatroyd-opticians-ltd",
+      "name": "Murgatroyd Opticians Ltd",
+      "total": 25,
+      "rating": 5,
+      "newReviews": 1,
+      "daysInWindow": 7,
+      "exactWeek": true,
+      "rank": 6,
+      "outOf": 11,
+      "shareOfAreaNewReviews": 0.25,
+      "weeksInARow": 3,
+      "weeksWithoutOne": 0,
+      "bestWeekEver": {
+        "newReviews": 4,
+        "weekEnding": "2026-10-12T01:24:15.838Z",
+        "total": 16,
+        "weeksMeasured": 12,
+        "tied": false
+      },
+      "nextUp": {
+        "name": "Parkhurst and Co Styling Opticians (Mexborough)",
+        "gap": 1,
+        "closingPerWeek": 0.75,
+        "weeksToOvertake": 2
+      },
+      "levelWith": []
+    }
+  ]
+}

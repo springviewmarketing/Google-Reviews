@@ -1,13 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {
-  buildAnchors,
-  placeSeries,
-  headlineChange,
-  currentStreak,
-  pace,
-  buildClientReport,
-} from '../src/metrics.js';
+import { buildAnchors, placeSeries, headlineChange, currentStreak, pace, buildClientReport, bestWeek } from '../src/metrics.js';
 import { makeHistory } from './helpers.js';
 
 const DAY = 86_400_000;
@@ -218,4 +211,48 @@ test('a business Google has renamed still takes its new name', () => {
     history
   );
   assert.equal(report.competitors[0].name, 'Brand New Opticians');
+});
+
+// A superlative is only as good as the window it was measured over.
+//
+// On 14 December 2026 a client email called three new reviews "their best week
+// since we started" because the comparison had been run over the last eight
+// weeks. Their real best was five, one week outside it. bestWeek exists so that
+// claim comes from the whole history rather than from whatever the report
+// happens to be charting.
+const weekly = (placeId, totals, startAt = '2026-09-21T22:00:00.000Z') => ({
+  version: 1,
+  snapshots: totals.map((total, i) => ({
+    takenAt: new Date(Date.parse(startAt) + i * 7 * 86400000).toISOString(),
+    places: { [placeId]: { name: 'A Practice', totalReviews: total, rating: 5, status: 'ok' } },
+  })),
+});
+
+test('bestWeek looks past the window the report charts', () => {
+  // +5 in week two, then fourteen quiet weeks: far outside a twelve week chart.
+  const totals = [26, 28, 33];
+  while (totals.length < 17) totals.push(totals.at(-1) + 1);
+  const history = weekly('p-1', totals);
+
+  const best = bestWeek(history.snapshots, 'p-1');
+  assert.equal(best.newReviews, 5, 'the +5 week is the best, however long ago it was');
+  assert.equal(best.weekEnding.slice(0, 10), '2026-10-05');
+
+  // The charted series alone would have said +1 was the best anyone had done.
+  const charted = placeSeries(buildAnchors(history.snapshots, { weeks: 12 }), 'p-1');
+  const bestCharted = Math.max(...charted.filter((w) => w.newReviews !== null).map((w) => w.newReviews));
+  assert.equal(bestCharted, 1, 'the window really does hide it, which is the whole point');
+});
+
+test('bestWeek says when a best is tied rather than newly set', () => {
+  const history = weekly('p-1', [10, 13, 14, 17]); // +3, +1, +3
+  const best = bestWeek(history.snapshots, 'p-1');
+  assert.equal(best.newReviews, 3);
+  assert.equal(best.tied, true, 'equalled, not beaten');
+  assert.equal(best.weekEnding.slice(0, 10), '2026-09-28', 'ties go to the earlier week');
+});
+
+test('bestWeek reports nothing rather than guessing from one reading', () => {
+  assert.equal(bestWeek(weekly('p-1', [10]).snapshots, 'p-1'), null);
+  assert.equal(bestWeek([], 'p-1'), null);
 });
