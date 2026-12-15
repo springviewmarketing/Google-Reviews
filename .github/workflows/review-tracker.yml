@@ -44,7 +44,34 @@ jobs:
       outbox: ${{ steps.outbox.outputs.emails }}
       count: ${{ steps.outbox.outputs.count }}
     steps:
+      # Checked out with a personal access token when one is configured, and
+      # with the built-in token otherwise.
+      #
+      # This is not about permissions, which the built-in token already has. It
+      # is about who GitHub thinks is using this repository. GitHub stops
+      # scheduling a workflow after 60 days with no human activity, and a push
+      # made with the built-in token is not human activity, so a repository kept
+      # alive only by this job's own weekly commits ages out as if abandoned.
+      # That is what happened on 13 December 2026: the last human change was 13
+      # October, and the first scheduled run after the sixtieth day did not
+      # start, nor did any run for a week.
+      #
+      # A push authenticated as a person counts, so the weekly reading renews
+      # the sixty days every time it runs and the schedule sustains itself.
+      # Without the secret this falls back to the built-in token and behaves
+      # exactly as before, so nothing breaks while the secret is missing.
       - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.TRACKER_PAT || github.token }}
+
+      - name: Say which token is pushing
+        run: |
+          if [ -n "${{ secrets.TRACKER_PAT }}" ]; then
+            echo "TRACKER_PAT is set. The weekly push counts as activity and renews the schedule."
+          else
+            echo "::warning::TRACKER_PAT is not set, so this push does not count as repository activity."
+            echo "::warning::GitHub will stop scheduling this workflow 60 days after the last human change."
+          fi
 
       - uses: actions/setup-node@v4
         with:
