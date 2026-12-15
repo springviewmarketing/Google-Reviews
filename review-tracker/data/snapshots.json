@@ -3243,7 +3243,7 @@
       }
     },
     {
-      "takenAt": "2026-12-14T08:25:38.980Z",
+      "takenAt": "2026-12-15T08:22:40.313Z",
       "places": {
         "ChIJ1ZvvVgCBeUgRqcCb0rHUDLI": {
           "name": "Kemp & Kerrigan Opticians",
@@ -3473,6 +3473,20 @@
           "name": "Martyn Kemp Opticians",
           "totalReviews": 9,
           "rating": 4.6,
+          "businessStatus": "OPERATIONAL",
+          "status": "ok"
+        },
+        "ChIJZZTuKM4NeUgRsi1-utsCFu0": {
+          "name": "Edwards & Walker Opticians",
+          "totalReviews": 180,
+          "rating": 4.9,
+          "businessStatus": "OPERATIONAL",
+          "status": "ok"
+        },
+        "ChIJ00xKL84NeUgRKbSTXctwoOw": {
+          "name": "Parkhurst and Co Styling Opticians",
+          "totalReviews": 188,
+          "rating": 4.9,
           "businessStatus": "OPERATIONAL",
           "status": "ok"
         }

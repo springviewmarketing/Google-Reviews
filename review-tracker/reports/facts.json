@@ -1,5 +1,5 @@
 {
-  "readingTakenAt": "2026-12-14T08:25:38.980Z",
+  "readingTakenAt": "2026-12-15T08:22:40.313Z",
   "clients": [
     {
       "id": "kemp-kerrigan-opticians",
@@ -7,7 +7,7 @@
       "total": 28,
       "rating": 5,
       "newReviews": 0,
-      "daysInWindow": 7,
+      "daysInWindow": 8,
       "exactWeek": true,
       "rank": 11,
       "outOf": 15,
@@ -48,7 +48,7 @@
       "total": 48,
       "rating": 5,
       "newReviews": 3,
-      "daysInWindow": 7,
+      "daysInWindow": 8,
       "exactWeek": true,
       "rank": 3,
       "outOf": 7,
@@ -76,10 +76,10 @@
       "total": 25,
       "rating": 5,
       "newReviews": 1,
-      "daysInWindow": 7,
+      "daysInWindow": 8,
       "exactWeek": true,
-      "rank": 6,
-      "outOf": 11,
+      "rank": 8,
+      "outOf": 13,
       "shareOfAreaNewReviews": 0.25,
       "weeksInARow": 3,
       "weeksWithoutOne": 0,
